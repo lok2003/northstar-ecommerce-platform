@@ -65,6 +65,35 @@ jobs:
             echo "Installing dependencies for $service"
             python -m pip install -r backend/$service/requirements.txt
           done
+      - name: Create Auth Database Table
+        run: |
+          python - <<'PY'
+          import os
+          import pymysql
+
+          connection = pymysql.connect(
+              host=os.environ["DB_HOST"],
+              port=int(os.environ["DB_PORT"]),
+              user=os.environ["MYSQL_USER"],
+              password=os.environ["MYSQL_PASSWORD"],
+              database=os.environ["MYSQL_DATABASE"]
+          )
+
+          with connection.cursor() as cursor:
+              cursor.execute("""
+                  CREATE TABLE IF NOT EXISTS users (
+                      id INT AUTO_INCREMENT PRIMARY KEY,
+                      username VARCHAR(50) NOT NULL UNIQUE,
+                      password_hash VARCHAR(255) NOT NULL,
+                      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                  )
+              """)
+
+          connection.commit()
+          connection.close()
+
+          print("Users table created successfully")
+          PY
       - name: Validate Python Syntax
         run: |
           services=("auth-service" "analytics-service" "cart-service" "catalog-service" "gateway" "order-service" "payment-service" "quiz-service")
