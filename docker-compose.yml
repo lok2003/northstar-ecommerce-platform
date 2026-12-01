@@ -1,0 +1,180 @@
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - northstar
+
+  gateway:
+    build: ./backend/gateway
+    ports:  
+      - "8000:8000"
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8000
+      CATALOG_SERVICE_URL: http://catalog-service:8000
+      CART_SERVICE_URL: http://cart-service:8000
+      ORDER_SERVICE_URL: http://order:8000
+      PAYMENT_SERVICE_URL: http://payment:8000
+      QUIZ_SERVICE_URL: http://quiz:8000
+      ANALYTICS_SERVICE_URL: http://analytics-service:8000
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
+      order:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  auth-service:
+    build: ./backend/auth-service
+    ports:
+      - "8001:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-local-learning-demo-secret}
+      DB_HOST: ${HOST_NAME}
+      DB_PORT: ${DB_PORT}
+      MYSQL_DATABASE:: ${MYSQL_DATABASE:-northstar}
+      MYSQL_USER: ${MYSQL_USER:-northstar_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-northstar_password}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+    depends_on:
+      db:
+        condition: service_healthy    
+
+  catalog-service:
+    build: ./backend/catalog-service
+    ports:
+      - "8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  cart-service:
+    build: ./backend/cart-service
+    ports:
+      - "8003:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  order:
+    build: ./backend/order-service
+    ports:
+      - "8004:8000"
+    environment:
+      PAYMENT_SERVICE_URL: http://payment:8000
+    depends_on:
+      payment:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  payment:
+    build: ./backend/payment-service
+    ports:
+      - "8005:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  analytics-service:
+    build: ./backend/analytics-service
+    ports:
+      - "8006:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  quiz:
+    build: ./backend/quiz-service
+    ports:
+      - "8007:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-northstar}
+      MYSQL_USER: ${MYSQL_USER:-northstar_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-northstar_password}
+    volumes:
+      - app_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - northstar
+
+  db:
+    image: mysql:8.4
+    container_name: northstar-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-northstar}
+      MYSQL_USER: ${MYSQL_USER:-northstar_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-northstar_password}
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - northstar
+
+networks:
+  northstar:
+    driver: bridge
+
+volumes:
+  app_data:
+  mysql_data:
+ 
