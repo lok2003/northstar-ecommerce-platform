@@ -9,13 +9,14 @@ on:
       - 'backend/**'
       - '.github/workflows/backend-ci.yaml'
 
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'backend/**'
-      - '.github/workflows/backend-ci.yaml'
-
+  # pull_request:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - 'backend/**'
+  #     - '.github/workflows/backend-ci.yaml'
+permissions:
+  contents: read 
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -62,3 +63,37 @@ jobs:
             echo "Running tests for $service"
             (cd "backend/$service" && python -m pytest -v) || exit 1
           done
+          
+  docker:
+    needs: build 
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest 
+    steps:
+      - name: Checkout code 
+        uses: actions/checkout@v4 
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4 
+      
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4 
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+        
+      - name: Build, Tag and Push Backend Images 
+        run: |
+          services=("auth-service" "analytics-service" "cart-service" "catalog-service" "gateway" "order-service" "payment-service" "quiz-service")
+          for service in "${services[@]}"
+          do
+            IMAGE="${{ secrets.DOCKER_USERNAME }}/northstar-${service}"
+
+            echo "Building image for $service"
+            docker build \
+              -t "$IMAGE:${GITHUB_SHA}" \
+              "backend/$service"
+            echo "Pushing images for $service"
+
+            docker push "$IMAGE:${GITHUB_SHA}"
+          done     
