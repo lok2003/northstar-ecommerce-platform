@@ -3,3 +3,4 @@ pyjwt
 uvicorn[standard]
 pytest
 httpx 
+pymysql

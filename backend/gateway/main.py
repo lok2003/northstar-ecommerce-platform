@@ -98,6 +98,12 @@ async def login(credentials: Credentials) -> Any:
         payload=credentials.model_dump(),
     )
 
+@app.post("/api/auth/verify")
+async def verify(
+    authorization: str | None = Header(default=None),
+) -> dict[str, str]:
+    username = await require_user(authorization)
+    return {"username": username}
 
 @app.get("/api/products")
 async def products() -> Any:
