@@ -46,7 +46,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-learning-demo-secret}
       DB_HOST: ${HOST_NAME}
       DB_PORT: ${DB_PORT}
-      MYSQL_DATABASE:: ${MYSQL_DATABASE:-northstar}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-northstar}
       MYSQL_USER: ${MYSQL_USER:-northstar_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-northstar_password}
     healthcheck:
