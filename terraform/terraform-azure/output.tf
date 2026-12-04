@@ -47,5 +47,5 @@ output "cluster_id" {
 }
 
 output "aks_cluster_credentials" {
-  value = "az aks get credentaials --resource-group ${var.resource_group.name} --name ${module.aks.cluster_name}"
+  value = "az aks get-credentials --resource-group ${var.resource_group.name} --name ${module.aks.cluster_name}"
 }
