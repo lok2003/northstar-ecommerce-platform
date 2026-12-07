@@ -49,3 +49,9 @@ output "cluster_id" {
 output "aks_cluster_credentials" {
   value = "az aks get-credentials --resource-group ${var.resource_group.name} --name ${module.aks.cluster_name}"
 }
+
+
+output "aks_istio_enable_command" {
+  description = "Command to enable AKS-managed Istio"
+  value       = "az aks mesh enable --resource-group ${var.resource_group.name} --name ${module.aks.cluster_name} --revision asm-1-31"
+}

@@ -52,13 +52,16 @@ variable "northstar_acr" {
 
 variable "cluster" {
   type = object({
-    name           = string
-    dns_prefix     = string
-    node_count     = number
-    node_pool_name = string
-    vm_size        = string
-    service_cidr   = string
-    dns_service_ip = string
+    name                 = string
+    dns_prefix           = string
+    node_count           = number
+    node_pool_name       = string
+    vm_size              = string
+    auto_scaling_enabled = bool
+    min_count            = number
+    max_count            = number
+    service_cidr         = string
+    dns_service_ip       = string
   })
 }
 

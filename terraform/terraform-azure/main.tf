@@ -17,14 +17,14 @@ module "nsg" {
   subnet         = module.vnet.subnet_ids[1]
   nsg            = var.nsg
   rule           = var.rule
-  depends_on     = [ module.rg, module.vnet ]
+  depends_on     = [module.rg, module.vnet]
 }
 
 module "acr" {
   source         = "./modules/acr"
   resource_group = var.resource_group
   northstar_acr  = var.northstar_acr
-  depends_on     = [ module.rg, module.vnet, module.nsg]
+  depends_on     = [module.rg, module.vnet, module.nsg]
 }
 
 module "aks" {
