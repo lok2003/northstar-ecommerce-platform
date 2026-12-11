@@ -1,0 +1,56 @@
+apiVersion: apps/v1 
+kind: StatefulSet 
+metadata:
+  name: db 
+  namespace: northstar
+spec:
+  serviceName: db 
+  replicas: {{ .Values.replicaCount }}
+  
+  selector:
+    matchLabels:
+      app: mysql 
+  
+  template:
+    metadata:
+      labels:
+        app: mysql 
+
+    spec:
+      containers:
+        - name: mysql
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: mysql
+              containerPort: 3306
+              protocol: TCP 
+          env:
+            - name: MYSQL_DATABASE 
+              value: {{ .Values.database.name | quote }}
+              
+            - name: MYSQL_USER 
+              valueFrom:
+                secretKeyRef: 
+                  name: mysql-secret 
+                  key: MYSQL_USER
+
+            - name: MYSQL_PASSWORD 
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_PASSWORD 
+
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret 
+                  key: MYSQL_ROOT_PASSWORD 
+
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: {{ .Values.storage.mountPath }}
+      volumes:
+        - name: mysql-storage 
+          persistentVolumeClaim: 
+            claimName: {{ .Values.storage.existingClaim }}

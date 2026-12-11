@@ -1,0 +1,10 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: quiz-config
+  namespace: northstar
+data:
+  DB_HOST: "db"
+  DB_PORT: "3306"
+  MYSQL_DATABASE: "northstar"

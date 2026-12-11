@@ -1,0 +1,28 @@
+replicaCount: 1 
+
+image: 
+  repository: mysql 
+  tag: "8.4"
+  pullPolicy: IfNotPresent 
+
+database:
+  name: northstar
+  user: northstar_user 
+
+storage:
+  existingClaim: mysql-pvc 
+  mountPath: /var/lib/mysql 
+
+pvc:
+  accessModes:
+    - ReadWriteOnce 
+  storageClassName: northstar-managed-retain
+  resources:
+    requests:
+      storage: 5Gi 
+      
+service:
+  type: ClusterIP 
+  port: 3306 
+  targetPort: 3306
+  protocol: TCP 

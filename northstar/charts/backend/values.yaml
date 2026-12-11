@@ -1,0 +1,12 @@
+backend:
+  replicaCount: 1 
+
+service:
+  enabled: true
+  protocol: TCP
+  name: http 
+  type: LoadBalancer
+  port: 8000
+  targetPort: 8000
+
+  

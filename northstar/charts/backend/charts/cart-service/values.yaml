@@ -1,0 +1,70 @@
+namespace:
+  name: northstar
+
+
+
+image:
+  repository: lok2003/northstar-cart-service
+  tag: "61478f7f0cffec3fbe5a7db0b3c0ec2ed9c51648"
+  pullPolicy: IfNotPresent 
+ 
+selectorlabels:
+  app: cart-service
+
+labels:
+  app: cart-service
+  env: dev 
+  version: v1.0.0
+container:
+  name: cart-container
+  port: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi 
+  limits:
+    cpu: 500m
+    memory: 512Mi 
+
+readiness:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 20 
+  periodSeconds: 20 
+
+liveness: 
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 20
+  periodSeconds: 20
+
+startup:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  failureThreshold: 20 
+
+service:
+  enabled: true 
+
+  type: ClusterIP
+  name: http 
+  protocol: TCP
+  port: 8000
+  targetPort: 8000 
+
+hpa:
+  minReplicas: 1 
+  maxReplicas: 2
+  resource:
+    name: cpu 
+    target:
+      type: Utilization 
+      averageUtilization: 70 
+  scaleDown:
+    stabilizationWindowSeconds: 300

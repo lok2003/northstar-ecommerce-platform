@@ -1,0 +1,72 @@
+namespace:
+  name: northstar 
+
+
+image:  
+  repository: lok2003/northstar-frontend
+  tag: "d5d277829725b2446fc205bc0bc77f999b8ff934"
+  pullPolicy: IfNotPresent
+containername:
+  name: northstar-frontend 
+
+selectorlabels:
+  app: frontend
+  env: dev
+
+labels:
+  app: frontend
+  env: dev 
+  version: v1.0.0
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi 
+
+readiness:
+  httpGet: 
+    path: /
+    port: 80 
+  initialDelaySeconds: 20
+  periodSeconds: 20
+liveness:
+  httpGet:
+    path: /
+    port: 80 
+  initialDelaySeconds: 15
+  periodSeconds: 20
+startup:
+  httpGet:
+    path: /
+    port: 80 
+  initialDelaySeconds: 10
+  failureThreshold: 20 
+  periodSeconds: 5
+
+configmap: 
+  enabled: true 
+  data:
+    APP_NAME: "Northstar"
+    APP_VERSION: "v1.0.0"
+
+service:
+  enabled: true 
+  type: LoadBalancer 
+  protocol: TCP 
+  port: 80 
+  targetPort: 80 
+  nodePort: 32165
+
+hpa:
+  minReplicas: 1 
+  maxReplicas: 4
+  resource:
+    name: cpu 
+    target:
+      type: Utilization 
+      averageUtilization: 70 
+  scaleDown:
+    stabilizationWindowSeconds: 300

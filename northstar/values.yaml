@@ -1,0 +1,36 @@
+frontend:
+  replicaCount: 1
+
+namespace: 
+  name: northstar
+
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80 
+
+
+ingress:
+  enabled: false
+  className: nginx 
+  rules:
+    - host: northstar.com
+      http:   
+        paths:
+          - path: /api 
+            pathType: Prefix 
+            backend:
+              service:
+                name: gateway-service 
+                port: 
+                  number: 8000 
+          
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-service
+                port: 
+                  number: 80
+          

@@ -1,0 +1,43 @@
+apiVersion: apps/v1 
+kind: Deployment 
+metadata:
+  name: {{ include "name" . }}-deployment 
+  namespace: {{ include "namespace" . }}
+
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1 
+      maxUnavailable: 1 
+  selector:
+    matchLabels:
+      {{- range $key, $value := .Values.selectorlabels }}
+      {{ $key }}: {{ $value | quote }}
+      {{- end }}
+
+  template:
+    metadata:
+      labels:
+        {{- range $key, $value := .Values.labels }}
+        {{ $key }}: {{ $value | quote }}
+        {{- end }}
+    
+    spec:
+      containers:
+        - name: {{ .Values.container.name }} 
+          {{- with .Values.image }}
+          image: "{{ .repository }}:{{ .tag  }}"
+          imagePullPolicy: {{ .pullPolicy }}
+          {{- end }}
+          ports:
+            - containerPort: {{ .Values.container.port }}
+          resources:
+          {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+          {{- toYaml .Values.readiness | nindent 12 }}
+          livenessProbe:
+          {{- toYaml .Values.liveness | nindent 12 }}
+          startupProbe:
+          {{- toYaml .Values.startup | nindent 12 }}
+

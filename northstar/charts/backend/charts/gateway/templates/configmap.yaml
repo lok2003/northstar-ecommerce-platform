@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "name" . }}-config
+  namespace: {{ include "namespace" . }}
+
+data:
+  AUTH_SERVICE_URL: "http://auth-service:8000"
+  CATALOG_SERVICE_URL: "http://catalog-service:8000"
+  CART_SERVICE_URL: "http://cart-service:8000"
+  ORDER_SERVICE_URL: "http://order:8000"
+  PAYMENT_SERVICE_URL: "http://payment:8000"
+  QUIZ_SERVICE_URL: "http://quiz:8000"
+  ANALYTICS_SERVICE_URL: "http://analytics-service:8000"

@@ -1,0 +1,18 @@
+dependencies:
+- name: frontend
+  repository: file://charts/frontend
+  version: 1.0.0
+- name: backend
+  repository: file://charts/backend
+  version: 1.0.0
+- name: istio
+  repository: file://charts/istio
+  version: 1.0.0
+- name: mysql
+  repository: file://charts/mysql
+  version: 1.0.0
+- name: storage
+  repository: file://charts/storage
+  version: 1.0.0
+digest: sha256:059bad212ddd23feb323ac4c93c0815a75a88df920970fdf01cfe41644fabc3e
+generated: "2026-12-11T13:40:55.1162024+05:30"

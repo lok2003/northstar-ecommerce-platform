@@ -1,0 +1,8 @@
+storage:
+  provisioner: disk.csi.azure.com
+  parameters:
+    skuname: StandardSSD_LRS
+  reclaimPolicy: Retain 
+  volumeBindingMode: WaitForFirstConsumer 
+  allowVolumeExpansion: true 
+  

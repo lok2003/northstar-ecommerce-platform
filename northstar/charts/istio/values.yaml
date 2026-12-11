@@ -1,0 +1,7 @@
+namespace:
+  name: northstar
+
+sidecar:
+  injection:
+    enabled: true 
+    revision: asm-1-31

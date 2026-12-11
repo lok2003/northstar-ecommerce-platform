@@ -1,0 +1,9 @@
+apiVersion: security.istio.io/v1 
+kind: PeerAuthentication 
+metadata:
+  name: northstar-peer-authentication 
+  namespace: {{ .Values.namespace.name }}
+spec:
+  mtls:
+    mode: PERMISSIVE     
+    

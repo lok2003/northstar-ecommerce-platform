@@ -1,0 +1,22 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler 
+metadata:
+  name: {{ include "name" . }}-hpa 
+  namespace: {{ include "namespace" .}}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1 
+    kind: Deployment
+    name: {{ include "name" . }}-deployment 
+  minReplicas: {{ .Values.hpa.minReplicas }}
+  maxReplicas: {{ .Values.hpa.maxReplicas }}
+  metrics:
+    - type: Resource 
+      resource:
+        name: {{ .Values.hpa.resource.name }}
+        target: 
+          type: {{ .Values.hpa.resource.target.type }}
+          averageUtilization: {{ .Values.hpa.resource.target.averageUtilization }} 
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: {{ .Values.hpa.scaleDown.stabilizationWindowSeconds }}
