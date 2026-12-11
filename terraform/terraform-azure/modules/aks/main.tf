@@ -34,11 +34,3 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
 }
 
-resource "azurerm_kubernetes_cluster_node_pool" "cas" {
-  name                  = "agentpool"
-  kubernetes_cluster_id = azurerm_kubernetes_cluster.aks.id
-  vm_size               = var.cluster.vm_size
-  auto_scaling_enabled  = var.cluster.auto_scaling_enabled
-  min_count             = var.cluster.min_count
-  max_count             = var.cluster.max_count
-}

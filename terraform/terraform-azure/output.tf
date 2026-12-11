@@ -55,3 +55,8 @@ output "aks_istio_enable_command" {
   description = "Command to enable AKS-managed Istio"
   value       = "az aks mesh enable --resource-group ${var.resource_group.name} --name ${module.aks.cluster_name} --revision asm-1-31"
 }
+
+output "aks_istio_ingress_gateway_command" {
+  description = "Command to enable external AKS Istio ingress gateway"
+  value       = "az aks mesh enable-ingress-gateway --resource-group ${var.resource_group.name} --name ${module.aks.cluster_name} --ingress-gateway-type external"
+}
