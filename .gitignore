@@ -1,10 +1,11 @@
 
-
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
 !.env.gcp.example
+*.pem
+*.key
 
 # Node.js
 node_modules/
@@ -35,34 +36,36 @@ out/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Logs and coverage
 *.log
-
-# Coverage
 coverage/
 htmlcov/
 .coverage
 
 # Terraform
-.terraform/
+**/.terraform/
 *.tfstate
 *.tfstate.*
-crash.log
-crash.*.log
-
-# Sensitive variable files
 *.tfvars
 *.tfvars.json
-
-# Override files
+*.tfplan
+crash.log
+crash.*.log
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
-
-# Terraform CLI configuration
 .terraformrc
 terraform.rc
 
-# Terraform plan files
-*.tfplan
+# Kubernetes
+*.kubeconfig
+
+# Helm generated packages
+*.tgz
+
+# Generated monitoring output
+monitoring/rendered-monitoring.yaml
+
+# Local Terraform AWS directory
+terraform/terraform_aws
