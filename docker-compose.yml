@@ -169,7 +169,38 @@ services:
       - mysql_data:/var/lib/mysql
     networks:
       - northstar
-
+  prometheus:
+    image: prom/prometheus:latest 
+    container_name: northstar-prometheus 
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml:ro 
+      - ./monitoring/prometheus/rules/:/etc/prometheus/rules:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    depends_on:
+      - gateway
+      - auth-service
+      - catalog-service
+      - cart-service
+      - order
+      - payment
+      - analytics-service
+      - quiz 
+    networks:
+      - northstar 
+  grafana:
+    image: grafana/grafana:latest
+    container_name: northstar-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana 
+    depends_on:
+      - prometheus 
+    networks:
+      - northstar 
 networks:
   northstar:
     driver: bridge
@@ -177,4 +208,5 @@ networks:
 volumes:
   app_data:
   mysql_data:
+  grafana_data:
  
