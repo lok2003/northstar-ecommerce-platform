@@ -3,9 +3,11 @@ from uuid import uuid4
 
 import httpx
 from fastapi import FastAPI, HTTPException
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Order Service")
+Instrumentator().instrument(app).expose(app)
 PAYMENT_SERVICE_URL = os.getenv("PAYMENT_SERVICE_URL", "http://localhost:8005")
 orders: list[dict[str, object]] = []
 

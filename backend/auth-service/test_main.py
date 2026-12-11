@@ -1,7 +1,42 @@
 from fastapi.testclient import TestClient
+import main
 from main import app
 
 client = TestClient(app)
+
+
+class FakeCursor:
+    def __init__(self):
+        self.queries = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return None
+
+    def execute(self, query, _params=None):
+        self.queries.append(query)
+
+    def fetchone(self):
+        return None
+
+
+class FakeConnection:
+    def __init__(self):
+        self.fake_cursor = FakeCursor()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return None
+
+    def cursor(self):
+        return self.fake_cursor
+
+    def commit(self):
+        pass
 
 
 def test_health_check():
@@ -12,6 +47,18 @@ def test_health_check():
         "status": "ok",
         "service": "auth"
     }
+
+
+def test_metrics_endpoint():
+    health_response = client.get("/health")
+    assert health_response.status_code == 200
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "# HELP" in response.text
+    assert "# TYPE" in response.text
+    assert "http_requests_total" in response.text
 
 def test_register_user():
     response = client.post(
@@ -24,6 +71,37 @@ def test_register_user():
 
     assert response.status_code == 200
     assert response.json() == {"message": "registered"}
+
+
+def test_register_creates_missing_users_table(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(main, "get_db_connection", lambda: connection)
+
+    response = client.post(
+        "/register",
+        json={"username": "new-user", "password": "password123"},
+    )
+
+    assert response.status_code == 200
+    assert connection.fake_cursor.queries[0].startswith(
+        "CREATE TABLE IF NOT EXISTS users"
+    )
+
+
+def test_login_creates_missing_users_table(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(main, "get_db_connection", lambda: connection)
+
+    response = client.post(
+        "/login",
+        json={"username": "missing-user", "password": "password123"},
+    )
+
+    assert response.status_code == 401
+    assert connection.fake_cursor.queries[0].startswith(
+        "CREATE TABLE IF NOT EXISTS users"
+    )
+
 
 def test_register_duplicate_user():
     client.post(

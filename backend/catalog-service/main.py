@@ -1,6 +1,8 @@
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 
 app = FastAPI(title="Product Catalog Service")
+Instrumentator().instrument(app).expose(app)
 
 products = [
     {"id": 1, "name": "Everyday Runner", "category": "Footwear", "description": "Lightweight comfort for your daily miles.", "price_cents": 8900, "icon": "👟", "color": "#e6eee5", "badge": "BEST SELLER"},

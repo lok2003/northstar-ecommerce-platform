@@ -15,6 +15,18 @@ def test_health_check():
     assert response.json() == {"status": "ok", "service": "gateway"}
 
 
+def test_metrics_endpoint():
+    health_response = client.get("/health")
+    assert health_response.status_code == 200
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "# HELP" in response.text
+    assert "# TYPE" in response.text
+    assert "http_requests_total" in response.text
+
+
 def test_register_forwards_credentials(monkeypatch):
     async def fake_call_service(base_url, path, **kwargs):
         assert path == "/register"

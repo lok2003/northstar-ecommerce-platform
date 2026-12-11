@@ -1,9 +1,11 @@
 from typing import Literal
 
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel
 
 app = FastAPI(title="Analytics Service")
+Instrumentator().instrument(app).expose(app)
 registrations = 0
 scores: list[int] = []
 

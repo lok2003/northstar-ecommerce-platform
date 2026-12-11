@@ -1,7 +1,9 @@
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Mock Payment Service")
+Instrumentator().instrument(app).expose(app)
 
 
 class PaymentRequest(BaseModel):

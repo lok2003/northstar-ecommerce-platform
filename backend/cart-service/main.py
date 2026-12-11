@@ -1,7 +1,9 @@
 from fastapi import FastAPI, HTTPException, Response
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Shopping Cart Service")
+Instrumentator().instrument(app).expose(app)
 carts: dict[str, dict[int, int]] = {}
 
 

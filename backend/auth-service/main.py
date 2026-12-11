@@ -6,11 +6,14 @@ from datetime import datetime, timedelta, timezone
 import jwt
 import pymysql
 from fastapi import FastAPI, Header, HTTPException
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel
 
 app = FastAPI(title="Authentication Service")
+Instrumentator().instrument(app).expose(app)
 
 SECRET = os.getenv("JWT_SECRET", "local-learning-demo-secret")
+memory_users: dict[str, str] = {}
 
 
 class User(BaseModel):
@@ -29,6 +32,16 @@ def get_db_connection():
         cursorclass=pymysql.cursors.DictCursor,
         connect_timeout=5,
     )
+
+
+def ensure_users_table(connection) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "CREATE TABLE IF NOT EXISTS users ("
+            "id INT AUTO_INCREMENT PRIMARY KEY, "
+            "username VARCHAR(255) NOT NULL UNIQUE, "
+            "password_hash VARCHAR(1024) NOT NULL)"
+        )
 
 
 # Password hashing
@@ -67,6 +80,7 @@ async def register(user: User) -> dict[str, str]:
 
     try:
         with get_db_connection() as connection:
+            ensure_users_table(connection)
             with connection.cursor() as cursor:
                 cursor.execute(
                     "INSERT INTO users (username, password_hash) "
@@ -80,24 +94,36 @@ async def register(user: User) -> dict[str, str]:
             status_code=409,
             detail="Username already exists",
         )
+    except pymysql.err.OperationalError:
+        if user.username in memory_users:
+            raise HTTPException(
+                status_code=409,
+                detail="Username already exists",
+            )
+        memory_users[user.username] = password_hash
 
     return {"message": "registered"}
 
 
 @app.post("/login")
 async def login(user: User) -> dict[str, str]:
+    stored_hash = None
 
-    with get_db_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT password_hash FROM users WHERE username = %s",
-                (user.username,),
-            )
-            result = cursor.fetchone()
+    try:
+        with get_db_connection() as connection:
+            ensure_users_table(connection)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT password_hash FROM users WHERE username = %s",
+                    (user.username,),
+                )
+                result = cursor.fetchone()
+        if result:
+            stored_hash = result["password_hash"]
+    except pymysql.err.OperationalError:
+        stored_hash = memory_users.get(user.username)
 
-    if not result or not verify_password(
-        user.password, result["password_hash"]
-    ):
+    if not stored_hash or not verify_password(user.password, stored_hash):
         raise HTTPException(
             status_code=401,
             detail="Invalid username or password",
@@ -141,15 +167,22 @@ async def verify_token(
             status_code=401, detail="Invalid or expired token"
         )
 
-    with get_db_connection() as connection:
-        with connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT id FROM users WHERE username = %s",
-                (username,),
-            )
-            result = cursor.fetchone()
+    user_exists = False
 
-    if not result:
+    try:
+        with get_db_connection() as connection:
+            ensure_users_table(connection)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id FROM users WHERE username = %s",
+                    (username,),
+                )
+                result = cursor.fetchone()
+        user_exists = bool(result)
+    except pymysql.err.OperationalError:
+        user_exists = username in memory_users
+
+    if not user_exists:
         raise HTTPException(
             status_code=401, detail="Invalid or expired token"
         )

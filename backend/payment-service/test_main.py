@@ -13,6 +13,18 @@ def test_health_check():
     assert response.json() == {"status": "ok", "service": "payment"}
 
 
+def test_metrics_endpoint():
+    health_response = client.get("/health")
+    assert health_response.status_code == 200
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert "# HELP" in response.text
+    assert "# TYPE" in response.text
+    assert "http_requests_total" in response.text
+
+
 def test_create_payment():
     response = client.post(
         "/payments",
