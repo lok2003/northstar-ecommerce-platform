@@ -1,0 +1,30 @@
+groups:
+  - name: northstar-alerts 
+    rules:
+
+    # Alert when a microservice is unavailable 
+      - alert: ServiceDown 
+        expr: up{job="northstar-services"} == 0
+        for: 1m 
+        labels:
+          severity: critical 
+        annotations:
+          summary: "Northstar microservice is down"
+          description: "Prometheus cannot scrape {{ $labels.service }}."
+
+      - alert: HighCPUUSage
+        expr: |
+          sum by (namespace, pod) (
+            rate(container_cpu_usage_seconds_total{
+            namespace="northstar",
+            container!="",
+            image!=""}[5m]) > 0.8 )
+        for: 5m 
+        labels: 
+          severity: warning 
+        annotations:
+          summary: "High CPU usage detected"
+          description: "A Northstar container is using more than 0.8 CPU cores."
+
+
+

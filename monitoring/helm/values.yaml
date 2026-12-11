@@ -1,0 +1,96 @@
+# enable Grafana dashboards 
+grafana:
+  enabled: true 
+# Save dashboards and settings even if the pod restarts 
+  persistence:
+    enabled: true 
+    size: 5Gi 
+
+# Enable Prometheus 
+prometheus:
+  enabled: true 
+  prometheusSpec:
+    # Run one Prometheus instance
+    replicas: 1 
+    retention: 15d 
+    
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce 
+          resources:
+            requests:
+              storage: 20Gi 
+# Discover Northstar microservices in Kubernetes
+    additionalScrapeConfigs:
+      - job_name: northstar-services
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - northstar 
+  # Scrape only services with Prometheus annotation
+        relabel_configs:
+          - source_labels:
+              - __address__
+            action: keep 
+            regex: ".*:8000"
+          - source_labels:
+              - __meta_kubernetes_service_annotation_prometheus_io_scrape 
+            action: keep 
+            regex: "true"
+          # Read the metrics path from the Service annotation 
+          - source_labels:
+              - __meta_kubernetes_service_annotation_prometheus_io_path
+            action: replace 
+            target_label: __metrics_path__ 
+          # Identify each microservice in Prometheus 
+          - source_labels:
+              - __meta_kubernetes_service_name 
+            action: replace 
+            target_label: service 
+
+# Enable Alertmanager for handling alerts 
+alertmanager:
+  enabled: true 
+  alertmanagerSpec:
+    replicas: 1 
+  
+# Monitor Kubernetes node resources 
+prometheus-nodeExporter:
+  enabled: true 
+
+# Monitor Kubernetes objects like Pods and Deployments 
+kube-state-metrics:
+  enabled: true 
+
+additionalPrometheusRulesMap:
+  northstar:
+    groups:
+      - name: northstar-alerts 
+        rules:
+          - alert: ServiceDown 
+            expr: up{job="northstar-services"} == 0
+            for: 1m 
+            labels:
+              severity: critical 
+            annotations:
+              summary: "Northstar microservice is down"
+              description: 'Prometheus cannot scrape {{ $labels.service }}.'
+
+          - alert: HighCPUUsage
+            expr: |
+              sum by (namespace, pod) (
+                rate(container_cpu_usage_seconds_total{
+                  namespace="northstar",
+                  container!="",
+                  image!=""}[5m])
+                  ) > 0.8 
+            for: 5m 
+            labels:
+              severity: warning 
+            annotations:
+              summary: "High CPU usage detected"
+              description: "A Northstar container is using more than 0.8 CPU cores."
+
